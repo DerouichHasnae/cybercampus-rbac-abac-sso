@@ -4,7 +4,6 @@ A Flask web application that demonstrates layered access control for a fictional
 Every request is checked against authentication, account status, **RBAC** (roles) and **ABAC** (attributes),
 and every decision is written to a security audit log.
 
-> Educational project. The demo accounts share a public password – never use them in production.
 
 ## Features
 
@@ -41,17 +40,15 @@ py -m venv venv
 venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
 
-py -m flask --app app seed      # create the database with demo data
-py app.py                       # start the server
+py -m flask --app app seed     
+py app.py                       
 ```
 
-Open http://127.0.0.1:5000. On Linux/macOS use `python3` and `source venv/bin/activate`.
+Open http://127.0.0.1:5000. 
 
-Optional: set `SECRET_KEY` before starting (`$env:SECRET_KEY = "a-long-random-string"`).
 
 ## Demo accounts
 
-Password for all accounts: `CyberCampus#2026`
 
 | Username | Role | Notes |
 |---|---|---|
@@ -62,8 +59,6 @@ Password for all accounts: `CyberCampus#2026`
 | `student02` | Student | Semester 4 |
 | `student03` | Student | Semester 3, inactive account |
 | `visitor01` | Visitor | Public information only |
-
-`py -m flask --app app seed` resets the database to this state.
 
 ## Access control
 
@@ -78,8 +73,6 @@ Password for all accounts: `CyberCampus#2026`
 | Manage accounts | ✗ | ✗ | ✓ | ✗ |
 | View the calendar | ✓ | ✓ | ✓ | ✓ (public) |
 
-The admin can only **view** grades. This is enforced by RBAC and again by ABAC, so it holds even if the permission is re-added in the matrix.
-
 ### ABAC rules
 
 | Rule | Policy |
@@ -88,17 +81,11 @@ The admin can only **view** grades. This is enforced by RBAC and again by ABAC, 
 | Semester | `user.semester == course.semester` (visitor: public courses only) |
 | Account status | `user.account_status == "active"` on every protected route |
 
-Result: **403** when denied, **302** to `/login` when not authenticated.
-
 ## Tests
 
 ```powershell
-py -m pytest                          # full suite
-py -m pytest -k T4                    # tests matching a name
-py -m pytest > resultats_pytest.txt   # save the report
+py -m pytest                         
 ```
-
-Tests run on an in-memory SQLite database with the demo data, and the report shows the HTTP status code of each test.
 
 ## Keycloak SSO
 
@@ -126,9 +113,6 @@ Tests run on an in-memory SQLite database with the demo data, and the report sho
    py app.py
    ```
 
-The role is never read from the token: it always comes from the CyberCampus database.
-An unknown Keycloak user is created as Visitor.
-
 ## Security features
 
 - Hashed passwords, generic login errors, brute-force lock (5 attempts)
@@ -136,21 +120,7 @@ An unknown Keycloak user is created as Visitor.
 - Authorization checked on the server for every route
 - Audit log of every allowed and denied access, with CSV (formula-safe) and PDF export
 
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| PowerShell blocks `Activate.ps1` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| `ModuleNotFoundError` | Activate the venv, then `py -m pip install -r requirements.txt` |
-| Login fails for all accounts | Run `py -m flask --app app seed` |
-| SSO `redirect_uri` error | Open the app on `localhost:5000`, not `127.0.0.1` |
-| SSO button missing | Set `KEYCLOAK_ENABLED=1` before starting Flask |
-
-## Limitations
-
-SQLite and the Flask development server are for demonstration only. For production use PostgreSQL,
-a WSGI server, HTTPS and `SESSION_COOKIE_SECURE=True`.
 
 ## License
 
-Educational project. Add a license (for example MIT) before publishing.
+ No license has been granted
