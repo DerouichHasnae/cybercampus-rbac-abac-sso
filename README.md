@@ -1,91 +1,156 @@
-# CyberCampus — Contrôle d'accès RBAC / ABAC + SSO Keycloak
+# CyberCampus – RBAC / ABAC Access Control with Keycloak SSO
 
-Application Flask : authentification (Flask-Login, hachage Werkzeug, 2FA TOTP), RBAC administrable (SQLite),
-3 règles ABAC, SSO Keycloak (OIDC Authorization Code + PKCE), journaux de sécurité (CSV/PDF), tests pytest et Burp Suite.
+A Flask web application that demonstrates layered access control for a fictional university portal.
+Every request is checked against authentication, account status, **RBAC** (roles) and **ABAC** (attributes),
+and every decision is written to a security audit log.
 
-## 1. Installation (Windows, VS Code)
+> Educational project. The demo accounts share a public password – never use them in production.
 
-```bat
-cd CyberCampus
+## Features
+
+- Four profiles: Student, Teacher, Administrator, Visitor
+- Local login (Flask-Login, hashed passwords) and optional TOTP 2FA
+- SSO with Keycloak (OpenID Connect, Authorization Code + PKCE)
+- RBAC stored in SQLite and editable by the admin from a permission matrix
+- Three ABAC rules: record owner, semester, account status
+- Security logs with filters and CSV / PDF export
+- Automated tests with pytest
+
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| Python 3.10+, Flask | Backend and routes |
+| Flask-SQLAlchemy, SQLite | Database |
+| Flask-Login, Werkzeug | Sessions and password hashing |
+| HTML, CSS, Bootstrap 5 | Interface |
+| PyOTP | Two-factor authentication (optional) |
+| Authlib | OpenID Connect client |
+| ReportLab | PDF export |
+| pytest | Automated tests |
+| Keycloak + Docker | SSO identity provider |
+| Visual Studio Code, Git | Development |
+
+## Quick start
+
+```powershell
+git clone https://github.com/<your-username>/cybercampus-rbac-abac-sso.git
+cd cybercampus-rbac-abac-sso
+
 py -m venv venv
-venv\Scripts\activate
+venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
-py -m flask --app app seed      :: crée la base + données de démo
-py app.py                       :: http://127.0.0.1:5000
+
+py -m flask --app app seed      # create the database with demo data
+py app.py                       # start the server
 ```
 
-Mot de passe de démo de tous les comptes : `CyberCampus#2026` (à ne JAMAIS utiliser en production).
+Open http://127.0.0.1:5000. On Linux/macOS use `python3` and `source venv/bin/activate`.
 
-| Compte | Rôle | Attributs |
+Optional: set `SECRET_KEY` before starting (`$env:SECRET_KEY = "a-long-random-string"`).
+
+## Demo accounts
+
+Password for all accounts: `CyberCampus#2026`
+
+| Username | Role | Notes |
 |---|---|---|
-| admin01 | Admin | consulte les notes (lecture seule), gère comptes/permissions/logs |
-| teacher01 | Teacher | Informatique, cours 1 et 2 (S3) |
-| teacher02 | Teacher | Réseaux, cours 3 et 4 (S4) |
-| student01 | Student | S3 (dossier n°1) |
-| student02 | Student | S4 (dossier n°2) |
-| student03 | Student | S3, **inactive** (dossier n°3) |
-| visitor01 | Visitor | — |
+| `admin01` | Admin | Manages accounts, permissions, logs. Read-only access to grades |
+| `teacher01` | Teacher | Computer Science, semester 3 courses |
+| `teacher02` | Teacher | Networks, semester 4 courses |
+| `student01` | Student | Semester 3 |
+| `student02` | Student | Semester 4 |
+| `student03` | Student | Semester 3, inactive account |
+| `visitor01` | Visitor | Public information only |
 
-Cours : 1 Algorithmique (S3, public) · 2 Python (S3) · 3 Réseaux avancés (S4) · 4 Intro cybersécurité (S4, public).
+`py -m flask --app app seed` resets the database to this state.
 
-## 2. Tests automatisés
+## Access control
 
-```bat
-py -m pytest -v
+### RBAC matrix
+
+| Permission | Student | Teacher | Admin | Visitor |
+|---|:-:|:-:|:-:|:-:|
+| View a course | ✓ | ✓ | ✓ | ✓ (public) |
+| Publish a grade | ✗ | ✓ | ✗ | ✗ |
+| Edit a grade | ✗ | ✓ | ✗ | ✗ |
+| View a student record | ✓ (own) | ✓ (restricted) | ✓ | ✗ |
+| Manage accounts | ✗ | ✗ | ✓ | ✗ |
+| View the calendar | ✓ | ✓ | ✓ | ✓ (public) |
+
+The admin can only **view** grades. This is enforced by RBAC and again by ABAC, so it holds even if the permission is re-added in the matrix.
+
+### ABAC rules
+
+| Rule | Policy |
+|---|---|
+| Record owner | `user.id == record.owner_id` (admin allowed; teacher only for semesters they teach) |
+| Semester | `user.semester == course.semester` (visitor: public courses only) |
+| Account status | `user.account_status == "active"` on every protected route |
+
+Result: **403** when denied, **302** to `/login` when not authenticated.
+
+## Tests
+
+```powershell
+py -m pytest                          # full suite
+py -m pytest -k T4                    # tests matching a name
+py -m pytest > resultats_pytest.txt   # save the report
 ```
 
-## 3. Architecture de la décision
+Tests run on an in-memory SQLite database with the demo data, and the report shows the HTTP status code of each test.
 
-`security/access_control.py::authorize` : **Authentification → statut du compte (ABAC 3) → rôle → RBAC → ABAC (dossier / semestre / notes)**.
-Chaque route sensible utilise `@permission_required(permission, loader=..., roles=...)` ; chaque décision est écrite dans `audit_logs`.
+## Keycloak SSO
 
-## 4. Keycloak (SSO)
-
-1. Lancer Keycloak :
-   ```bat
-   docker run -p 8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin quay.io/keycloak/keycloak:latest start-dev
+1. Install Docker Desktop and start Keycloak:
+   ```powershell
+   docker run -p 8080:8080 `
+     -e KC_BOOTSTRAP_ADMIN_USERNAME=admin `
+     -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin `
+     quay.io/keycloak/keycloak:latest start-dev
    ```
-2. Console http://localhost:8080 → **Create realm** `cybercampus`.
-3. **Clients → Create client** : Client ID `cybercampus-flask`, *Client authentication* = ON, *Standard flow* coché.
-   - Valid redirect URIs : `http://localhost:5000/sso/callback`
-   - Web origins : `http://localhost:5000`
-   - Advanced → *Proof Key for Code Exchange Code Challenge Method* = `S256`
-   - Onglet **Credentials** : copier le *Client secret*.
-4. **Users** : créer `student01`, `teacher01`… (mêmes identifiants que dans CyberCampus) + mot de passe (Credentials, Temporary = OFF).
-5. 2FA : *Authentication → Required actions* → activer « Configure OTP », puis l'imposer sur l'utilisateur (Required user actions).
-6. Variables d'environnement, puis relancer Flask **et ouvrir `http://localhost:5000`** (même hôte que le redirect URI) :
-   ```bat
-   set KEYCLOAK_ENABLED=1
-   set KEYCLOAK_CLIENT_SECRET=<secret copié>
+2. Open http://localhost:8080 (admin / admin) and create the realm `cybercampus`.
+3. Create a client (OpenID Connect):
+   - Client ID: `cybercampus-flask`
+   - Client authentication: ON, Standard flow checked
+   - Valid redirect URI: `http://localhost:5000/sso/callback`
+   - Web origins: `http://localhost:5000`
+   - Advanced: PKCE method `S256`
+   - Copy the client secret from the Credentials tab
+4. Create users with the same usernames as CyberCampus and set a non-temporary password.
+5. Optional 2FA: Authentication → Required actions → enable **Configure OTP**.
+6. Start Flask with SSO enabled and open http://localhost:5000:
+   ```powershell
+   $env:KEYCLOAK_ENABLED = "1"
+   $env:KEYCLOAK_CLIENT_SECRET = "<client secret>"
    py app.py
    ```
-Le rôle n'est jamais lu depuis le token : un compte SSO inconnu devient `Visitor`, et un compte existant est lié par `preferred_username`.
 
-## 5. Tests Burp Suite
+The role is never read from the token: it always comes from the CyberCampus database.
+An unknown Keycloak user is created as Visitor.
 
-Réglage : navigateur sur le proxy `127.0.0.1:8080` de Burp (si Keycloak utilise déjà 8080, mets Burp sur 8081).
-Connecte-toi en `student01`, active *Intercept*, navigue, puis **Send to Repeater**.
+## Security features
 
-| Test | Requête à rejouer | Attendu |
-|---|---|---|
-| T1 | `POST /teacher/grades/publish` (`student_id=4&course_id=2&grade=18`) en student01 | 403 |
-| T2 | `POST /teacher/grades/1/edit` (`grade=20`) | 403 |
-| T3 | `GET /records/1` | 200 |
-| T4 | `GET /records/2` (IDOR : change l'ID dans Repeater) | 403 |
-| T5 | `GET /courses/3` (cours S4) | 403 |
-| T6 | Admin passe student01 en *suspended* ; rejouer `GET /records/1` avec l'ancien cookie | 403 |
-| T7 | teacher01 : `POST /teacher/grades/publish` (`student_id=6&course_id=2&grade=16`) | 302 (succès) |
-| T8 | visitor01 : `GET /admin/users` | 403 |
-| T9 | Sans cookie : `GET /records/1` | 302 vers `/login` |
+- Hashed passwords, generic login errors, brute-force lock (5 attempts)
+- CSRF tokens, `HttpOnly` / `SameSite` cookies, security headers
+- Authorization checked on the server for every route
+- Audit log of every allowed and denied access, with CSV (formula-safe) and PDF export
 
-Notes : les `POST` exigent le jeton CSRF — copie `csrf_token` depuis le formulaire HTML (champ caché) et le cookie `session` courant.
-Teste aussi : changement de méthode (`GET` sur une route `POST` → 405), IDs négatifs ou inexistants (404), réutilisation d'un cookie après déconnexion (302), `grade=999` (400).
-Pour chaque test, garde une capture : requête, réponse, résultat attendu.
+## Troubleshooting
 
-## 6. Règle sur les notes
-| Profil | Consulter | Publier | Modifier |
-|---|---|---|---|
-| Étudiant | ses notes publiées | ✗ | ✗ |
-| Enseignant | notes de ses cours | ✓ (ses cours, même semestre) | ✓ |
-| Administrateur | toutes les notes (`/admin/grades`) | ✗ | ✗ |
-| Visiteur | ✗ | ✗ | ✗ |
+| Problem | Fix |
+|---|---|
+| PowerShell blocks `Activate.ps1` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `ModuleNotFoundError` | Activate the venv, then `py -m pip install -r requirements.txt` |
+| Login fails for all accounts | Run `py -m flask --app app seed` |
+| SSO `redirect_uri` error | Open the app on `localhost:5000`, not `127.0.0.1` |
+| SSO button missing | Set `KEYCLOAK_ENABLED=1` before starting Flask |
+
+## Limitations
+
+SQLite and the Flask development server are for demonstration only. For production use PostgreSQL,
+a WSGI server, HTTPS and `SESSION_COOKIE_SECURE=True`.
+
+## License
+
+Educational project. Add a license (for example MIT) before publishing.
