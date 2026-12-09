@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Cours</h2>
+<table class="table bg-white"><thead><tr><th>Titre</th><th>Semestre</th><th>Public</th><th>Enseignant</th></tr></thead><tbody>
+{% for c in courses %}<tr><td><a href="{{ url_for('courses.course_detail', course_id=c.id) }}">{{ c.title }}</a></td><td>S{{ c.semester }}</td><td>{{ '✓' if c.is_public else '' }}</td><td>{{ c.teacher.full_name if c.teacher }}</td></tr>
+{% else %}<tr><td colspan="4">Aucun cours accessible.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

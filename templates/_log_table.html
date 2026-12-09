@@ -1,0 +1,8 @@
+<div class="table-responsive"><table class="table table-sm table-striped bg-white">
+  <thead><tr><th>#</th><th>Date (UTC)</th><th>Utilisateur</th><th>Action</th><th>Ressource</th><th>Résultat</th><th>Raison</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for l in logs %}
+  <tr><td>{{ l.id }}</td><td>{{ l.timestamp.strftime('%Y-%m-%d %H:%M:%S') if l.timestamp }}</td><td>{{ l.username }}</td><td>{{ l.action }}</td><td>{{ l.resource }}</td>
+      <td><span class="badge text-bg-{{ 'success' if l.result == 'ALLOWED' else 'danger' }}">{{ l.result }}</span></td><td>{{ l.reason or '' }}</td><td>{{ l.ip_address or '' }}</td></tr>
+  {% else %}<tr><td colspan="8">Aucun événement.</td></tr>{% endfor %}
+  </tbody></table></div>

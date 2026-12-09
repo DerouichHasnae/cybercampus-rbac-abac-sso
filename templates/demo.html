@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+
+{% block title %}Démonstration des contrôles d'accès - CyberCampus{% endblock %}
+
+{% block content %}
+
+<style>
+    .demo-header {
+        margin-bottom: 25px;
+    }
+
+    .demo-header h2 {
+        color: #172b4d;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .demo-card {
+        background: #ffffff;
+        border: 1px solid #e5e9f0;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(30, 50, 80, 0.04);
+    }
+
+    .demo-table {
+        margin-bottom: 0;
+    }
+
+    .demo-table thead th {
+        background: #f0f3f8;
+        color: #34445b;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 16px 22px;
+        border-bottom: 1px solid #e5e9f0;
+    }
+
+    .demo-table tbody td {
+        padding: 18px 22px;
+        color: #34445b;
+        font-size: 14px;
+        border-bottom: 1px solid #edf0f4;
+        vertical-align: middle;
+    }
+
+    .demo-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .demo-table tbody tr:hover {
+        background-color: #f8fafd;
+    }
+
+    .scenario-title {
+        color: #172b4d;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .scenario-route {
+        display: inline-block;
+        background: #f1f4f8;
+        color: #64748b;
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 12px;
+    }
+
+    .btn-test {
+        background-color: #2457a6;
+        color: #ffffff;
+        border: 1px solid #2457a6;
+        border-radius: 6px;
+        padding: 8px 22px;
+        font-size: 13px;
+        font-weight: 500;
+        min-width: 95px;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-test:hover {
+        background-color: #19447f;
+        border-color: #19447f;
+        color: #ffffff;
+    }
+
+    .demo-table form {
+        margin: 0;
+    }
+
+    @media (max-width: 768px) {
+        .demo-header h2 {
+            font-size: 21px;
+        }
+
+        .demo-table thead th,
+        .demo-table tbody td {
+            padding: 13px;
+        }
+
+        .btn-test {
+            min-width: auto;
+            padding: 7px 14px;
+        }
+    }
+</style>
+
+<div class="demo-header">
+    <h2>Démonstration des contrôles d'accès</h2>
+</div>
+
+<div class="demo-card">
+    <div class="table-responsive">
+
+        <table class="table demo-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Scénario</th>
+                    <th class="text-center" style="width: 180px;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for title, method, url, data, expected in scenarios %}
+
+                <tr>
+                    <td>
+                        <div class="scenario-title">{{ title }}</div>
+
+                     
+                    </td>
+
+                    <td class="text-center">
+
+                        {% if method == 'get' %}
+
+                            <a class="btn btn-test" href="{{ url }}">
+                                Tester
+                            </a>
+
+                        {% else %}
+
+                            <form method="post" action="{{ url }}">
+
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                {% for k, v in data.items() %}
+                                    <input type="hidden" name="{{ k }}"
+                                           value="{{ v }}">
+                                {% endfor %}
+
+                                <button type="submit" class="btn btn-test">
+                                    Tester
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

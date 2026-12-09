@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Calendrier pédagogique</h2>
+<ul class="list-group">
+{% for e in events %}<li class="list-group-item d-flex justify-content-between">
+  <span>{{ e.event_date }} — {{ e.title }}</span>
+  <span class="badge text-bg-{{ 'info' if e.semester is none else 'secondary' }}">{{ 'Public' if e.semester is none else 'S' ~ e.semester }}</span></li>
+{% else %}<li class="list-group-item">Aucun événement.</li>{% endfor %}
+</ul>
+{% endblock %}

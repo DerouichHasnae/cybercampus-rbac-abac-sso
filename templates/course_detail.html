@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ course.title }} <span class="badge text-bg-secondary">S{{ course.semester }}</span></h2>
+<p>{{ course.description }}</p>
+<p class="text-muted">Enseignant : {{ course.teacher.full_name if course.teacher }}</p>
+<a href="{{ url_for('courses.list_courses') }}" class="btn btn-outline-secondary">← Retour</a>
+{% endblock %}

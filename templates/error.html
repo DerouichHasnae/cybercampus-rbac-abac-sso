@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-3 {{ 'text-danger' if code == 403 }}">{{ code }}</h1>
+  <p class="lead">{% if code == 403 %}⛔ {% endif %}{{ message }}</p>
+  {% if detail %}
+  <div class="alert alert-danger d-inline-block text-start">
+    <strong>Motif :</strong> {{ detail }}<br>
+    <small class="text-muted">Code interne : {{ reason }} — l'événement a été enregistré dans les journaux de sécurité.</small>
+  </div>
+  {% endif %}
+  <div class="mt-3"><a class="btn btn-primary" href="{{ url_for('auth.index') }}">Retour</a></div>
+</div>
+{% endblock %}

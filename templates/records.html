@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dossiers étudiants autorisés</h2>
+<table class="table bg-white"><thead><tr><th>#</th><th>Étudiant</th><th>Semestre</th><th></th></tr></thead><tbody>
+{% for r in records %}<tr><td>{{ r.id }}</td><td>{{ r.owner.username }}</td><td>S{{ r.semester }}</td><td><a href="{{ url_for('student.record_detail', record_id=r.id) }}">Ouvrir</a></td></tr>
+{% else %}<tr><td colspan="4">Aucun dossier accessible.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

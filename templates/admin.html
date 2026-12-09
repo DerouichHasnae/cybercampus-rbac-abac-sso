@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Tableau de bord administrateur</h2>
+<div class="row g-3 my-2">
+  {% for label, val in [('Utilisateurs', stats.users), ('Comptes actifs', stats.active), ('Connexions réussies', stats.logins), ('Accès autorisés', stats.allowed), ('Accès refusés', stats.denied)] %}
+  <div class="col"><div class="card text-center"><div class="card-body"><div class="fs-2">{{ val }}</div><small class="text-muted">{{ label }}</small></div></div></div>
+  {% endfor %}
+</div>
+<div class="mb-3">
+  <a class="btn btn-primary" href="{{ url_for('admin.users') }}">Gérer les comptes</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin.grades') }}">Consulter les notes</a>
+  <a class="btn btn-secondary" href="{{ url_for('admin.permissions') }}">Matrice RBAC</a>
+  <a class="btn btn-dark" href="{{ url_for('admin.logs') }}">Journaux de sécurité</a>
+</div>
+<h5>Derniers événements</h5>
+{% set logs = recent %}{% include "_log_table.html" %}
+{% endblock %}

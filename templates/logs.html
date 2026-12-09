@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Journaux de sécurité</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input name="username" value="{{ args.get('username','') }}" class="form-control" placeholder="Utilisateur"></div>
+  <div class="col-md-2"><select name="result" class="form-select"><option value="">Tous</option><option {{ 'selected' if args.get('result')=='ALLOWED' }}>ALLOWED</option><option {{ 'selected' if args.get('result')=='DENIED' }}>DENIED</option></select></div>
+  <div class="col-md-2"><input name="date_from" type="date" value="{{ args.get('date_from','') }}" class="form-control"></div>
+  <div class="col-md-2"><input name="date_to" type="date" value="{{ args.get('date_to','') }}" class="form-control"></div>
+  <div class="col-md-3 d-flex gap-1">
+    <button class="btn btn-primary">Filtrer</button>
+    <a class="btn btn-outline-success" href="{{ url_for('admin.export_csv', **args) }}">CSV</a>
+    <a class="btn btn-outline-danger" href="{{ url_for('admin.export_pdf', **args) }}">PDF</a>
+  </div>
+</form>
+{% if top_denied %}<p class="small">Top refus : {% for u, n in top_denied %}<span class="badge text-bg-danger">{{ u }} : {{ n }}</span> {% endfor %}</p>{% endif %}
+{% include "_log_table.html" %}
+{% endblock %}

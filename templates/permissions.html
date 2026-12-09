@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Matrice RBAC</h2>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <table class="table bg-white text-center"><thead><tr><th class="text-start">Permission</th>{% for r in roles %}<th>{{ r.name }}</th>{% endfor %}</tr></thead><tbody>
+  {% for p in perms %}<tr><td class="text-start">{{ p.description }} <code>{{ p.name }}</code></td>
+    {% for r in roles %}<td><input type="checkbox" class="form-check-input" name="perm_{{ r.id }}_{{ p.id }}" {{ 'checked' if r.has_permission(p.name) }} {{ 'disabled' if r.name == 'Admin' and p.name == 'manage_accounts' }}></td>{% endfor %}</tr>{% endfor %}
+  </tbody></table>
+  <button class="btn btn-primary">Enregistrer</button>
+</form>
+{% endblock %}

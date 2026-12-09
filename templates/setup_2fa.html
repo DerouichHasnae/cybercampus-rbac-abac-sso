@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}Activer la 2FA - CyberCampus{% endblock %}
+
+{% block content %}
+
+<style>
+    .setup-container {
+        min-height: 65vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .setup-card {
+        width: 100%;
+        max-width: 480px;
+        background: #ffffff;
+        border: 1px solid #e5e9f0;
+        border-radius: 12px;
+        padding: 35px;
+        box-shadow: 0 5px 20px rgba(30, 50, 80, 0.06);
+    }
+
+    .setup-card h3 {
+        color: #172b4d;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .setup-description {
+        color: #718096;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 25px;
+    }
+
+    .section-label {
+        color: #34445b;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .secret-box {
+        background: #f4f6fa;
+        border: 1px solid #e1e7ef;
+        border-radius: 7px;
+        padding: 16px;
+        margin-bottom: 25px;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    .secret-box code {
+        color: #2457a6;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .setup-code {
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 5px;
+    }
+
+    .setup-card .btn {
+        padding: 10px;
+        font-weight: 600;
+    }
+
+    .security-note {
+        border-top: 1px solid #edf0f4;
+        padding-top: 16px;
+        margin-top: 22px;
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="setup-container">
+    <div class="setup-card">
+
+        <h3>Activer l'authentification à deux facteurs</h3>
+<!-- 
+        <p class="setup-description">
+            Renforcez la sécurité de votre compte en activant
+            l'authentification à deux facteurs (TOTP).
+            Suivez les étapes pour terminer la configuration.
+        </p>
+
+        <p class="section-label">
+            Étape 1 — Votre clé secrète
+        </p> -->
+<!-- 
+        <p class="setup-description mb-3">
+            Ajoutez un nouveau compte dans Google Authenticator
+            ou FreeOTP en utilisant cette clé :
+        </p> -->
+
+        <div class="secret-box">
+            <code>{{ secret }}</code>
+        </div>
+
+        <!-- <p class="section-label">
+            Étape 2 — Vérification
+        </p> -->
+
+        <!-- <p class="setup-description mb-3">
+            Saisissez le code à 6 chiffres généré par
+            votre application d'authentification.
+        </p> -->
+
+        <form method="post" class="row g-2">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="col-8">
+                <input
+                    type="text"
+                    name="code"
+                    class="form-control setup-code"
+                    placeholder="000000"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    autocomplete="one-time-code"
+                    required
+                >
+            </div>
+
+            <div class="col-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    Activer
+                </button>
+            </div>
+
+        </form>
+
+
+    </div>
+</div>
+
+{% endblock %}

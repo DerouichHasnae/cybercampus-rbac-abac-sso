@@ -1,0 +1,163 @@
+
+{% extends "base.html" %}
+
+{% block title %}Espace étudiant - CyberCampus{% endblock %}
+
+{% block content %}
+
+<style>
+    .student-dashboard {
+        padding: 25px 10px;
+    }
+
+    /* En-tête */
+    .dashboard-header {
+        background: linear-gradient(135deg, #172b4d, #245b91);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 18px rgba(23, 43, 77, 0.12);
+    }
+
+    .dashboard-header h2 {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: white;
+    }
+
+    .dashboard-header p {
+        color: #dce8f5;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    /* Grille des cartes */
+    .student-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 22px;
+    }
+
+    /* Cartes */
+    .student-card {
+        display: block;
+        height: 100%;
+        min-height: 175px;
+        padding: 25px 22px;
+        text-decoration: none;
+        color: inherit;
+        background: #ffffff;
+        border: 1px solid #e5e9f0;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s ease;
+    }
+
+    .student-card:hover {
+        transform: translateY(-5px);
+        border-color: #b8cee5;
+        box-shadow: 0 10px 25px rgba(23, 43, 77, 0.10);
+        color: inherit;
+    }
+
+    /* Indicateur supérieur */
+    .card-indicator {
+        width: 42px;
+        height: 4px;
+        background: #3976b8;
+        border-radius: 5px;
+        margin-bottom: 22px;
+        transition: width 0.3s ease;
+    }
+
+    .student-card:hover .card-indicator {
+        width: 65px;
+    }
+
+    .student-card h5 {
+        color: #172b4d;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .student-card p {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 16px;
+    }
+
+    .card-action {
+        color: #3976b8;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    @media (max-width: 576px) {
+        .dashboard-header {
+            padding: 22px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="student-dashboard">
+
+    <!-- En-tête -->
+    <div class="dashboard-header">
+        <h2>Espace étudiant</h2>
+
+        <p>
+            Bienvenue, {{ current_user.full_name }}.
+            Accédez à vos cours, vos notes et vos informations pédagogiques.
+            Semestre S{{ current_user.semester }}.
+        </p>
+    </div>
+
+    <!-- Cartes de navigation -->
+    <div class="student-cards">
+
+        <!-- Mes cours -->
+        <a class="student-card" href="{{ url_for('courses.list_courses') }}">
+            <div class="card-indicator"></div>
+            <h5>Mes cours</h5>
+            <p>{{ courses|length }} cours disponibles en S{{ current_user.semester }}.</p>
+            <span class="card-action">Consulter mes cours →</span>
+        </a>
+
+        <!-- Mes notes -->
+        <a class="student-card" href="{{ url_for('student.my_grades') }}">
+            <div class="card-indicator"></div>
+            <h5>Mes notes</h5>
+            <p>Consulter les notes publiées par vos enseignants.</p>
+            <span class="card-action">Voir mes notes →</span>
+        </a>
+
+        <!-- Mon dossier -->
+        <a class="student-card" href="{{ url_for('student.my_record') }}">
+            <div class="card-indicator"></div>
+            <h5>Mon dossier</h5>
+            <p>Consulter vos informations personnelles et votre dossier étudiant.</p>
+            <span class="card-action">Accéder à mon dossier →</span>
+        </a>
+
+        <!-- Calendrier -->
+        <a class="student-card" href="{{ url_for('calendar.calendar') }}">
+            <div class="card-indicator"></div>
+            <h5>Calendrier</h5>
+            <p>Consulter les événements et les dates importantes de votre établissement.</p>
+            <span class="card-action">Voir le calendrier →</span>
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

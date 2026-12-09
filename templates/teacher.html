@@ -1,0 +1,140 @@
+
+{% extends "base.html" %}
+
+{% block title %}Espace enseignant - CyberCampus{% endblock %}
+
+{% block content %}
+
+<style>
+    .dashboard-header {
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h2 {
+        color: #172b4d;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-header p {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .department-label {
+        display: inline-block;
+        background: #eaf0f8;
+        color: #2457a6;
+        padding: 6px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .teacher-card {
+        display: block;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+        background: #ffffff;
+        border: 1px solid #e5e9f0;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .teacher-card:hover {
+        transform: translateY(-4px);
+        border-color: #b7c9e2;
+        box-shadow: 0 6px 18px rgba(30, 50, 80, 0.09);
+        color: inherit;
+    }
+
+    .teacher-card .card-body {
+        padding: 24px;
+    }
+
+    .teacher-card h5 {
+        color: #172b4d;
+        font-size: 17px;
+        font-weight: 650;
+        margin-bottom: 12px;
+    }
+
+    .teacher-card p {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+
+    .card-indicator {
+        width: 35px;
+        height: 4px;
+        background: #2457a6;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="dashboard-header">
+
+    <h2>Espace enseignant</h2>
+
+    <p>
+        Bienvenue, {{ current_user.full_name }}.
+        Gérez vos cours, vos étudiants et vos activités pédagogiques.
+    </p>
+
+    <span class="department-label">
+        Département : {{ current_user.department }}
+    </span>
+
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-6 col-lg-3">
+        <a class="teacher-card" href="{{ url_for('courses.list_courses') }}">
+            <div class="card-body">
+                <div class="card-indicator"></div>
+                <h5>Mes cours</h5>
+                <p>{{ courses|length }} cours disponibles pour vos enseignements.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <a class="teacher-card" href="{{ url_for('teacher.students') }}">
+            <div class="card-body">
+                <div class="card-indicator"></div>
+                <h5>Étudiants</h5>
+                <p>Consulter la liste des étudiants et leurs informations pédagogiques.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <a class="teacher-card" href="{{ url_for('teacher.grades') }}">
+            <div class="card-body">
+                <div class="card-indicator"></div>
+                <h5>Gestion des notes</h5>
+                <p>Publier, consulter et modifier les notes selon vos permissions.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <a class="teacher-card" href="{{ url_for('student.records') }}">
+            <div class="card-body">
+                <div class="card-indicator"></div>
+                <h5>Dossiers autorisés</h5>
+                <p>Consulter les dossiers étudiants auxquels vous avez accès.</p>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

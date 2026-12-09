@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Connexion – CyberCampus{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <div class="card shadow-sm"><div class="card-body">
+    <h3 class="mb-3">Connexion</h3>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">Identifiant</label>
+        <input name="username" class="form-control" required autofocus></div>
+      <div class="mb-3"><label class="form-label">Mot de passe</label>
+        <input name="password" type="password" class="form-control" required></div>
+      <button class="btn btn-primary w-100">Se connecter</button>
+    </form>
+    {% if sso %}
+    <hr><a class="btn btn-outline-dark w-100" href="{{ url_for('sso.sso_login') }}">Se connecter avec SSO (Keycloak)</a>
+    {% endif %}
+    <!-- <p class="text-muted small mt-3 mb-0">Comptes de démo : admin01, teacher01, teacher02, student01, student02, student03 (inactif), visitor01.</p> -->
+  </div></div>
+</div></div>
+{% endblock %}

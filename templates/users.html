@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Gestion des comptes</h2>
+<table class="table bg-white align-middle"><thead><tr><th>#</th><th>Identifiant</th><th>Rôle</th><th>Sem.</th><th>Statut</th><th>Changer statut</th><th>Changer rôle</th></tr></thead><tbody>
+{% for u in users %}<tr>
+ <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role_name }}</td><td>{{ u.semester or '' }}</td>
+ <td><span class="badge text-bg-{{ 'success' if u.account_status == 'active' else 'danger' }}">{{ u.account_status }}</span></td>
+ <td><form method="post" action="{{ url_for('admin.set_status', user_id=u.id) }}" class="d-flex gap-1">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   <select name="status" class="form-select form-select-sm">{% for s in ['active','inactive','suspended'] %}<option {{ 'selected' if s == u.account_status }}>{{ s }}</option>{% endfor %}</select>
+   <button class="btn btn-sm btn-outline-primary">OK</button></form></td>
+ <td><form method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}" class="d-flex gap-1">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   <select name="role_id" class="form-select form-select-sm">{% for r in roles %}<option value="{{ r.id }}" {{ 'selected' if r.id == u.role_id }}>{{ r.name }}</option>{% endfor %}</select>
+   <button class="btn btn-sm btn-outline-primary">OK</button></form></td>
+</tr>{% endfor %}
+</tbody></table>
+<div class="card"><div class="card-body">
+<h5>Créer un compte</h5>
+<form method="post" action="{{ url_for('admin.create_user') }}" class="row g-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-md-2"><input name="username" class="form-control" placeholder="Identifiant" required></div>
+  <div class="col-md-2"><input name="full_name" class="form-control" placeholder="Nom complet"></div>
+  <div class="col-md-2"><input name="password" type="password" class="form-control" placeholder="Mot de passe (10+)" required minlength="10"></div>
+  <div class="col-md-2"><select name="role_id" class="form-select">{% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><input name="semester" type="number" min="1" max="6" class="form-control" placeholder="Sem."></div>
+  <div class="col-md-2"><input name="department" class="form-control" placeholder="Département"></div>
+  <div class="col-md-1"><button class="btn btn-success w-100">Créer</button></div>
+</form></div></div>
+{% endblock %}

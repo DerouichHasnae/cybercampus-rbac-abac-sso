@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Mes notes</h2>
+<table class="table bg-white"><thead><tr><th>Cours</th><th>Note</th></tr></thead><tbody>
+{% for g in grades %}<tr><td>{{ g.course.title }}</td><td>{{ g.grade }}/20</td></tr>{% else %}<tr><td colspan="2">Aucune note publiée.</td></tr>{% endfor %}
+</tbody></table>
+<!-- <p class="text-muted small">Lecture seule : un étudiant ne peut pas modifier ses notes.</p> -->
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Liste des étudiants</h2>
+<table class="table bg-white"><thead><tr><th>Identifiant</th><th>Nom</th><th>Semestre</th><th>Statut</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.username }}</td><td>{{ s.full_name }}</td><td>S{{ s.semester }}</td><td>{{ s.account_status }}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

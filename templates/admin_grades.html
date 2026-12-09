@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Notes des étudiants <span class="badge text-bg-secondary"></span></h2>
+<table class="table bg-white"><thead><tr><th>Étudiant</th><th>Semestre</th><th>Cours</th><th>Note</th></tr></thead><tbody>
+{% for g in grades %}<tr><td>{{ g.student.username }}</td><td>S{{ g.student.semester }}</td><td>{{ g.course.title }}</td><td>{{ g.grade }}/20</td></tr>
+{% else %}<tr><td colspan="5">Aucune note.</td></tr>{% endfor %}
+</tbody></table>
+
+<!-- <p class="text-muted small">L'administrateur peut consulter les notes mais ne peut ni les publier ni les modifier.</p> -->
+{% endblock %}

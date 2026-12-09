@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dossier n°{{ record.id }} — {{ record.owner.full_name }}</h2>
+<p>Semestre : S{{ record.semester }}</p>
+<div class="card mb-3"><div class="card-body">{{ record.academic_information }}</div></div>
+<h5>Notes publiées</h5>
+<ul class="list-group">{% for g in grades %}<li class="list-group-item">{{ g.course.title }} : <strong>{{ g.grade }}</strong>/20</li>{% else %}<li class="list-group-item">Aucune note.</li>{% endfor %}</ul>
+{% endblock %}
